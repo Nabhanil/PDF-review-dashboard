@@ -163,37 +163,148 @@ ${rawText}`,
   }
 });
 
-app.get("/invoices", async (req, res)=>{
-    try {
-        const searchQuery = req.query.q;
-        let filter = {};
+app.get("/invoices/", async (req, res) => {
+  try {
+    const searchQuery = req.query.q;
+    let filter = {};
 
-        // If ?q= is provided, search in invoice number (or other fields)
-        if (searchQuery) {
-            filter = { "invoice.number": { $regex: searchQuery, $options: "i" } };
-        }
-
-        const invoices = await ExtractedInvoice.find(filter);
-
-        if (invoices.length > 0) {
-            // Return an array of invoice objects
-            const invoiceList = invoices.map(inv => inv.invoice);
-            res.status(200).json({
-                message: "Invoices fetch successful",
-                response: invoiceList
-            });
-        } else {
-            res.status(404).json({
-                message: "No invoices found"
-            });
-        }
-    } catch (error) {
-        res.status(500).json({
-            message: "Invoice fetch failed",
-            error
-        });
+    // If ?q= is provided, search in invoice number (or other fields)
+    if (searchQuery) {
+      filter = { "invoice.number": { $regex: searchQuery, $options: "i" } };
     }
-})
+
+    const invoices = await ExtractedInvoice.find(filter);
+
+    if (invoices.length > 0) {
+      // Return an array of invoice objects
+      const invoiceList = invoices.map((inv) => inv.invoice);
+      res.status(200).json({
+        message: "Invoices fetch successful",
+        response: invoiceList,
+      });
+    } else {
+      res.status(404).json({
+        message: "No invoices found",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      message: "Invoice fetch failed",
+      error,
+    });
+  }
+});
+
+app.get("/invoice/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    const invoice = await ExtractedInvoice.findById(id);
+
+    if (!invoice) {
+      return res.status(404).json({
+        message: "Invoice not found",
+      });
+    }
+    res.status(200).json({
+      message: "Invoice fetched successfull",
+      invoice,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Invoice fetch failed",
+      error,
+    });
+  }
+});
+
+app.put("/invoice/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+    const updateData = req.body;
+
+    // Check if the invoice exists
+    const existingInvoice = await ExtractedInvoice.findById(id);
+    if (!existingInvoice) {
+      return res.status(404).json({
+        success: false,
+        message: "Invoice not found",
+      });
+    }
+
+    // Handle nested updates safely
+    const updateQuery: Record<string, any> = {};
+
+    if (updateData.vendor) {
+      for (const key in updateData.vendor) {
+        updateQuery[`vendor.${key}`] = updateData.vendor[key];
+      }
+    }
+
+    if (updateData.invoice) {
+      for (const key in updateData.invoice) {
+        // If updating lineItems completely
+        if (
+          key === "lineItems" &&
+          Array.isArray(updateData.invoice.lineItems)
+        ) {
+          updateQuery["invoice.lineItems"] = updateData.invoice.lineItems;
+        } else {
+          updateQuery[`invoice.${key}`] = updateData.invoice[key];
+        }
+      }
+    }
+
+    // Update the invoice document
+    const updatedInvoice = await ExtractedInvoice.findByIdAndUpdate(
+      id,
+      { $set: updateQuery },
+      { new: true, runValidators: true }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Invoice updated successfully",
+      data: updatedInvoice,
+    });
+  } catch (error) {
+    console.error("Error updating invoice:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error while updating invoice",
+      error,
+    });
+  }
+});
+
+app.delete("/invoice/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Find and delete the invoice
+    const deletedInvoice = await ExtractedInvoice.findByIdAndDelete(id);
+
+    if (!deletedInvoice) {
+      return res.status(404).json({
+        success: false,
+        message: "Invoice not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Invoice deleted successfully",
+      deletedInvoice,
+    });
+  } catch (error) {
+    console.error("Error updating invoice:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error while updating invoice",
+      error,
+    });
+  }
+});
 
 const main = async () => {
   try {
