@@ -26,7 +26,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/dialog";
-import PDFViewer from "./PdfViewer";
+import dynamic from "next/dynamic";
+
+// Disable SSR for PDFViewer
+const PDFViewer = dynamic(() => import("./PdfViewer"), {
+  ssr: false,
+});
 
 // Types based on your backend schema
 interface Vendor {
