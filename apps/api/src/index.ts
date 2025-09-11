@@ -13,7 +13,7 @@ const ai = new GoogleGenAI({});
 
 app.use(express.json());
 app.use(cors({
-  origin: "https://parsely-web.vercel.app/",
+  origin: "https://parsely-web.vercel.app",
   methods: ["GET","POST","PUT","DELETE"],
 }));
 
