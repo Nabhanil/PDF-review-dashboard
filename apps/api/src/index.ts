@@ -5,7 +5,7 @@ import "dotenv/config";
 import PdfModel from "./models/pdfSchema.js";
 import ExtractedInvoice from "./models/extractInvoiceSchema.js";
 import { GoogleGenAI } from "@google/genai";
-import pdf from "pdf-parse";
+import pdf from "pdf-parse-fixed";
 import cors from 'cors'
 
 const app = express();
