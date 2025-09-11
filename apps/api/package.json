@@ -34,6 +34,7 @@
     "mongoose": "^8.18.1",
     "multer": "^2.0.2",
     "patch-package": "^8.0.0",
-    "pdf-parse-fixed": "^1.1.1"
+    "pdf-parse-fixed": "^1.1.1",
+    "serverless-http": "^4.0.0"
   }
 }

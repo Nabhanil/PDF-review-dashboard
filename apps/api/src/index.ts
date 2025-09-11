@@ -7,11 +7,14 @@ import ExtractedInvoice from "./models/extractInvoiceSchema.js";
 import { GoogleGenAI } from "@google/genai";
 import pdf from "pdf-parse-fixed";
 import cors from 'cors'
+import connectToDatabase from "./models/db.js";
+import serverless from "serverless-http";
 
 const app = express();
 const ai = new GoogleGenAI({});
 
 app.use(express.json());
+
 app.use(cors({
   origin: "https://parsely-web.vercel.app",
   methods: ["GET","POST","PUT","DELETE"],
@@ -40,6 +43,7 @@ app.get("/", (req, res) => {
 
 app.post("/upload", upload.single("files"), async (req, res) => {
   try {
+    await connectToDatabase()
     if (!req.file) {
       return res.status(400).json({ message: "No file uploaded" });
     }
@@ -64,6 +68,7 @@ app.post("/upload", upload.single("files"), async (req, res) => {
 
 app.get("/pdf/:id", async (req, res) => {
   try {
+    await connectToDatabase()
     const pdf = await PdfModel.findById(req.params.id);
     if (!pdf) return res.status(404).json({ message: "PDF not found" });
 
@@ -76,6 +81,7 @@ app.get("/pdf/:id", async (req, res) => {
 
 app.post("/extract", async (req, res) => {
   try {
+    await connectToDatabase()
     const { fileId, model } = req.body;
 
     if (!fileId || !model) {
@@ -170,6 +176,7 @@ ${rawText}`,
 
 app.get("/invoices/", async (req, res) => {
   try {
+    await connectToDatabase()
     const searchQuery = req.query.q;
     let filter = {};
 
@@ -202,6 +209,7 @@ app.get("/invoices/", async (req, res) => {
 
 app.get("/invoice/:id", async (req, res) => {
   try {
+    await connectToDatabase()
     const id = req.params.id;
 
     const invoice = await ExtractedInvoice.findById(id);
@@ -225,6 +233,7 @@ app.get("/invoice/:id", async (req, res) => {
 
 app.put("/invoice/:id", async (req, res) => {
   try {
+    await connectToDatabase()
     const id = req.params.id;
     const updateData = req.body;
 
@@ -284,6 +293,7 @@ app.put("/invoice/:id", async (req, res) => {
 
 app.delete("/invoice/:id", async (req, res) => {
   try {
+    await connectToDatabase()
     const { id } = req.params;
 
     // Find and delete the invoice
@@ -311,22 +321,22 @@ app.delete("/invoice/:id", async (req, res) => {
   }
 });
 
-const main = async () => {
-  try {
-    const mongoResponse = await mongoose.connect(process.env.MONGO_URI!, {
-      dbName: "flowbitai",
-    });
-    if (mongoResponse) {
-      app.listen(process.env.PORT, () => {
-        console.log(`server running in : ${process.env.PORT}`);
-      });
-    }
-    console.log("✅ MongoDB connected");
-  } catch (err) {
-    console.error("❌ MongoDB connection error:", err);
-  }
-};
+// const main = async () => {
+//   try {
+//     const mongoResponse = await mongoose.connect(process.env.MONGO_URI!, {
+//       dbName: "flowbitai",
+//     });
+//     if (mongoResponse) {
+//       app.listen(process.env.PORT, () => {
+//         console.log(`server running in : ${process.env.PORT}`);
+//       });
+//     }
+//     console.log("✅ MongoDB connected");
+//   } catch (err) {
+//     console.error("❌ MongoDB connection error:", err);
+//   }
+// };
 
-main();
+// main();
 
-export default app;
+export default serverless(app);
