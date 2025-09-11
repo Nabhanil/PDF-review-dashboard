@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { Button } from "@/components/button";
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/legacy/build/pdf.worker.min.js`;
+pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js"; // Local worker
 
 const PDFViewer = ({ fileUrl }: { fileUrl: string }) => {
   const [numPages, setNumPages] = useState<number | null>(null);
@@ -36,7 +36,9 @@ const PDFViewer = ({ fileUrl }: { fileUrl: string }) => {
         </span>
         <Button
           onClick={() =>
-            setPageNumber((prev) => (numPages ? Math.min(prev + 1, numPages) : prev))
+            setPageNumber((prev) =>
+              numPages ? Math.min(prev + 1, numPages) : prev
+            )
           }
           disabled={!numPages || pageNumber >= (numPages || 0)}
         >
