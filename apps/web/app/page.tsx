@@ -114,7 +114,7 @@ const InvoicePDFExtractor = () => {
     formData.append("files", file);
 
     try {
-      const response = await fetch(`${API_BASE}/upload`, {
+      const response = await fetch(`${API_BASE}upload`, {
         method: "POST",
         body: formData,
       });
@@ -150,7 +150,7 @@ const InvoicePDFExtractor = () => {
     setIsExtracting(true);
 
     try {
-      const response = await fetch(`${API_BASE}/extract`, {
+      const response = await fetch(`${API_BASE}extract`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -187,7 +187,7 @@ const InvoicePDFExtractor = () => {
 
     try {
       const response = await fetch(
-        `${API_BASE}/invoice/${extractedInvoice._id}`,
+        `${API_BASE}invoice/${extractedInvoice._id}`,
         {
           method: "PUT",
           headers: {
@@ -226,7 +226,7 @@ const InvoicePDFExtractor = () => {
 
     try {
       const response = await fetch(
-        `${API_BASE}/invoice/${extractedInvoice._id}`,
+        `${API_BASE}invoice/${extractedInvoice._id}`,
         {
           method: "DELETE",
         }
