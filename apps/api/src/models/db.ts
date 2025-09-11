@@ -1,30 +1,17 @@
+// db.js
 import mongoose from "mongoose";
-
-declare global {
-  // eslint-disable-next-line no-var
-  var mongoose: { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null } | undefined;
-}
-
+//@ts-ignore
 let cached = global.mongoose;
-
+//@ts-ignore
 if (!cached) cached = global.mongoose = { conn: null, promise: null };
 
-async function connectToDatabase() {
-    //@ts-ignore
+export default async function connectToDatabase() {
   if (cached.conn) return cached.conn;
-//@ts-ignore
   if (!cached.promise) {
-    //@ts-ignore
-    cached.promise = mongoose.connect(process.env.MONGO_URI!, {
+    cached.promise = mongoose.connect(process.env.MONGO_URI as string, {
       dbName: "flowbitai",
-    }).then((mongoose) => {
-      return mongoose;
-    });
+    }).then((mongoose) => mongoose);
   }
-  //@ts-ignore
   cached.conn = await cached.promise;
-  //@ts-ignore
   return cached.conn;
 }
-
-export default connectToDatabase;
