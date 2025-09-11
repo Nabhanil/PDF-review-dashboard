@@ -6,11 +6,13 @@ import PdfModel from "./models/pdfSchema.js";
 import ExtractedInvoice from "./models/extractInvoiceSchema.js";
 import { GoogleGenAI } from "@google/genai";
 import pdf from "pdf-parse";
+import cors from 'cors'
 
 const app = express();
 const ai = new GoogleGenAI({});
 
 app.use(express.json());
+app.use(cors())
 
 const storage = multer.memoryStorage();
 
